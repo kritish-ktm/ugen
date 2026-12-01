@@ -1,6 +1,7 @@
 import { decodeHeadline } from './news-title.ts'
+import { newsSources } from './news-sources.ts'
 
-const publishers = new Set(['www.dr.dk', 'dr.dk', 'politiken.dk', 'www.politiken.dk', 'nyheder.tv2.dk', 'sport.tv2.dk'])
+const publishers = new Set(newsSources.flatMap(source=>source.hosts))
 export function publisherArticle(address: string) {
   try {
     const url = new URL(address)
