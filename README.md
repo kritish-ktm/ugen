@@ -30,9 +30,11 @@ Place provider settings in `.env.local` and restart the Next.js server.
 | --- | --- |
 | `REJSEPLANEN_API_KEY` | Server-only Rejseplan API 2.0 access ID. When it is absent, the journey form opens an official search with the requested route, date and time filled in. The built-in example uses fictional departures. |
 | `REJSEPLANEN_API_URL` | Optional provider base URL if your Rejseplan access agreement supplies a different host. |
-| `TV2_RSS_URL` | Authorized RSS endpoint for TV 2 headlines. The app links directly to TV 2 when its feed is unavailable. |
+| `TV2_RSS_URL` | Optional override for TV 2's public RSS endpoint; the publisher feed works without configuration. |
 
 News shows headlines with publisher-supplied RSS images, then tries the original article’s Open Graph or Twitter preview. Missing or blocked images become labeled publisher covers. The preview endpoint only requests allowlisted Danish publisher hosts, validates redirects, limits response size and time, and caches results. Photos load lazily in the browser.
+
+Headlines are collected from DR, TV 2, Politiken, Berlingske, B.T., Information and Jyllands-Posten. Each source contributes up to 20 recent headlines before chronological merging, so high-volume feeds cannot crowd other sources out of a global cutoff. Source counts and outages are shown on the page. It refreshes every five minutes while visible and has a manual refresh button. All seven public feeds were verified on 1 December 2026; availability can change. Ugen displays headlines and links, with full articles and any subscriptions handled by the publisher.
 
 Select a week or use **Gå til uge**, then **Del uge** to copy a link such as `/?year=2026&week=53`. Invalid week links fall back to today with a message. The calendar explains Danish week-number usage and shows curated events for the selected week, with an area filter. The events list is a selection, rather than a comprehensive event feed.
 
