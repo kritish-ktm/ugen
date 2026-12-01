@@ -333,6 +333,32 @@ test('currency keypad, chart, favorites, and offline data', async ({ page, conte
   await expect(page.getByText('Gemt kurs', { exact: false })).toBeVisible()
 })
 
+test('news refresh recovers missing publishers and shows all seven source statuses on mobile', async ({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.clock.install()
+  let requests=0
+  const article=(source:string,url:string)=>({title:'Nyhed fra '+source,source,url,published:new Date().toISOString(),category:'latest'})
+  await page.route('**/api/news/image?*',route=>route.fulfill({status:404}))
+  await page.route('**/api/news',route=>{
+    requests++
+    return route.fulfill({json:requests===1?{articles:[article('Politiken','https://politiken.dk/test')],unavailable:['DR','TV 2','Berlingske','B.T.','Information','Jyllands-Posten']}:{articles:[article('Politiken','https://politiken.dk/test'),article('DR','https://www.dr.dk/nyheder/test'),article('Berlingske','https://www.berlingske.dk/test')],unavailable:['TV 2','B.T.','Information','Jyllands-Posten']}})
+  })
+  await page.goto('/nyheder')
+  const coverage=page.getByLabel('Kildedækning',{exact:true})
+  await expect(coverage).toContainText('DR: utilgængelig')
+  await expect(coverage).toContainText('Politiken: 1 overskrifter')
+  await page.getByRole('button',{name:'Opdatér nyheder',exact:true}).click()
+  await expect(page.getByRole('link',{name:/Nyhed fra DR/})).toBeVisible()
+  await expect(coverage).toContainText('DR: 1 overskrifter')
+  await expect(coverage).toContainText('Berlingske: 1 overskrifter')
+  for(const name of ['DR','TV 2','Politiken','Berlingske','B.T.','Information','Jyllands-Posten']) await expect(page.getByRole('link',{name,exact:true})).toBeVisible()
+  await expect.poll(()=>requests).toBe(2)
+  await page.clock.fastForward(300001)
+  await expect.poll(()=>requests).toBe(3)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([])
+})
+
 test('headlines, stories, travel fallback, weather and preferences', async ({ page }) => {
   const published = new Date().toISOString()
   await page.route('**/api/news/image?*', route => route.request().url().includes('preview-test')
