@@ -1,6 +1,6 @@
 # Ugen
 
-A Danish-first calendar and daily toolkit built around ISO week numbers. Ugen uses Next.js App Router, strict TypeScript, Tailwind CSS, Framer Motion, date-fns and a translucent glass theme with Danish red accents. Currency history uses an interactive line chart, and the week summary shows dates, holidays and reminders.
+A Danish-first calendar and daily toolkit built around ISO week numbers. Ugen uses Next.js App Router, strict TypeScript, Tailwind CSS, Framer Motion, date-fns and a minimal Danish theme: matte surfaces, charcoal typography, fine dividers and restrained red accents. Currency history uses an interactive line chart, and the week summary shows dates, holidays and reminders.
 
 The travel page has illustrated S-train, InterCity and city-bus animations above the planner, with a pause control and a stationary reduced-motion view. Special-day details and selected calendar cards can show relevant Wikipedia illustrations through Kalendarium’s documented API. Photo credits, licence and source links appear beside each image; unavailable images leave the date information intact.
 
@@ -42,13 +42,15 @@ Select a week or use **Gå til uge**, then **Del uge** to copy a link such as `/
 
 Offer sources are fetched server-side in bounded batches with time and size limits and a 30-minute cache. The page refreshes while visible every 30 minutes; no background service or API key is needed. Source layout changes produce per-store unavailable notices. Only Danish DKK offers with current explicit validity dates are accepted; undated catalogue prices, foreign retailers, expired and future offers are excluded. Cached offers are checked against the current instant and Copenhagen date again before display. Source links contain no affiliate parameters; no publisher advertising scripts are loaded.
 
-**Mere → Ud i byen** searches dated events by range, city, type and Sunday markets. It combines curated events, researched 2026 Sunday-market seasons, and public concert links from VEGA’s programme (hourly source cache). Kayak Lucia parades are listed on **13 December 2026**, with source links and Copenhagen/Aarhus times. Seasonal rules respect summer closures and do not invent 2027 dates. A market guide provides year-round discovery links, including winter pauses. Recurring listings indicate that the organiser’s calendar should be checked for exceptions. Event coverage is a selection, not a nationwide live feed.
+**Mere → Ud i byen** searches dated events by range, city, type and Sunday markets. It combines curated events, researched 2026–2027 market dates, and public concert links from VEGA’s programme (hourly source cache). Kayak Lucia parades are listed on **13 December 2026**, with source links and Copenhagen/Aarhus times. The 2027 update includes [Bella’s 16–17 January weekend](https://loppemarkedibella.dk/), [Veras under Buen’s April–November season and summer closure rules](https://verasvintage.dk/market/koebenhavn/), and [explicitly listed Storms Pakhus dates](https://verasvintage.dk/market/odense/), including the 15 August exception to its generic monthly description. Sources were checked on 20 December 2026. Gentofte and Loppemarked Odense await confirmed 2027 dates in Ugen. A market guide provides year-round discovery links, including winter pauses. Recurring listings indicate that the organiser’s calendar should be checked for exceptions. Event coverage is a selection, not a nationwide live feed.
 
 The directory, market guide and favourites work offline. Cached event/offer data can be viewed offline; current retailer prices, ticket status and external sites require internet access.
 
 The desktop sidebar includes Events, Markets, Shops, Jobs and Housing alongside News, Currency and Travel. A full **Menu** button is available in the website header on desktop and phones, with five familiar bottom tabs retained on small screens. **Shops** links directly to supermarkets and offers. **Markets** opens a dedicated market-only explorer. **Jobs** lists 10 recruitment companies; **Housing** lists five rental providers and five property-sales services. Both directories have search, device-local favourites, official links and an explicit alphabetical, unpaid selection policy. Ugen adds no advertisements, affiliate parameters or paid placements; linked sites manage their own content and terms. Links were reviewed on 27 November 2026, and live job/property inventory remains with the providers.
 
 Forecasts use DMI HARMONIE. Rates use Frankfurter’s ECB-backed v1 API. The school-break tint covers the published Copenhagen advisory dates from June 2026 to August 2028. Schools may use different dates. Name-day labels follow the historical Danish almanac data from Dansk Kalender API. Timed notifications run while the app is open, with browser permission.
+
+Forecasts must include a usable current observation/forecast time, and the latest exchange-rate fixing must be within seven days to allow weekends and holidays. If a revalidated provider response is too old, the server retries once without its fetch cache. Unusable live data produces the existing unavailable response and the client can show explicitly cached data.
 
 - [Frankfurter v1](https://frankfurter.dev/v1/)
 - [DMI Frie Data](https://www.dmi.dk/friedata/dokumentation/forecast-data-edr-api)
@@ -61,7 +63,7 @@ Forecasts use DMI HARMONIE. Rates use Frankfurter’s ECB-backed v1 API. The sch
 
 | Step | What to try |
 | --- | --- |
-| 1 · Shell and glass theme | Open the calendar on desktop and mobile. Check the translucent navigation, light and dark palettes, and reduced motion. |
+| 1 · Shell and minimal theme | Open the calendar on desktop and mobile. Check readable navigation, matte light and dark surfaces, and reduced motion. |
 | 2 · Kalender | Jump to week 53 of 2026 and open 1 January 2027. Share the week, reload, use Back, and try an invalid link. Check week-filtered events, the week explanation, and a dated reminder. |
 | 3 · Valuta | Pick a currency, try the keypad and swap, use the keyboard to scrub the history, and reload after going offline. |
 | 4 · Nyheder, Rejse and Mere | Filter headlines and check image recovery. Try a route and its official search link. Open supermarket offers, search, and save a favourite. Change the forecast city, language and theme. |
@@ -76,3 +78,22 @@ npm run test:e2e
 ```
 
 The browser suite starts the built app on port 3100 and uses deterministic fixtures for provider UI flows. It checks keyboard interaction, reminder and preferences persistence, the PWA shell and axe WCAG A/AA rules. Set `UGEN_CHROME_PATH` to use an existing Chromium executable, or `UGEN_TEST_URL` to test a running production instance.
+
+## Deploy a preview
+
+Import `kritish-ktm/ugen` into Vercel as a single **Next.js** project with the repository root as the project root. Use Node.js 24, `npm ci` to install, and `npm run build` to build; keep the framework's default output directory. Next.js route handlers provide the backend, so this repository does not need a separate Express service or a static export. Vercel supports Next.js without extra configuration: [official guide](https://vercel.com/docs/frameworks/full-stack/nextjs).
+
+The core app needs no secrets. Add `REJSEPLANEN_API_KEY` only when live journeys are required; otherwise the existing official journey-search fallback remains available. HTTPS is required for the installed PWA. Verify live news, prices, weather and travel from the deployed URL because publishers may respond differently to hosting providers.
+
+For a public beta, make the current coverage clear: events and markets are a curated, partial selection, including confirmed 2027 listings. Reminders, favourites and planner data stay in the current browser and are not synchronised across devices. A successful local build verifies the application, not the availability of its third-party providers on a deployment.
+
+## Before opening a public beta
+
+Configure deployment controls before sharing a public URL broadly. These are hosting/account settings; the application does not currently enforce per-client API rate limits.
+
+- Add a published [Vercel WAF rate-limiting rule](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) for paths beginning with `/api/`, keyed by source IP, with a 429 action. Use the traffic logs to tune limits for ordinary browsing, including news-image requests. Logging alone does not block requests. Hobby currently supports one rate-limiting rule; broader protections may need a different plan.
+- Enable two-factor authentication for GitHub and the hosting account. Keep provider credentials in server-side environment variables and review dependency alerts regularly.
+- Review hosting usage limits and alerts. On supported Vercel plans, [Spend Management](https://vercel.com/docs/spend-management) can pause production when a configured budget is reached; pausing is a separate setting from notifications and can be delayed by metering.
+- Verify news, weather, rates, offers, and the offline shell at the actual deployed HTTPS URL. Keep a known working Git commit available for rollback.
+
+The app sends browser headers for MIME sniffing protection, restricted referrers, blocked framing/objects and disabled unused camera, microphone and geolocation access. The CSP is deliberately limited to framing, base URLs and objects; it is not a full script-source policy. These controls and a clean dependency audit do not quantify compromise probability, replace a security assessment, or prevent distributed traffic abuse. Anonymous provider-fetching endpoints remain a resource-abuse risk until hosting limits are active.
