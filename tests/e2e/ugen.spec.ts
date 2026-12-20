@@ -200,6 +200,21 @@ test('Sunday markets and kayak parades have dated, filterable event listings', a
   await expect(results.getByText('ROYA · Store VEGA', {exact:true})).toBeVisible()
 })
 
+test('confirmed 2027 markets appear with correct Sunday filtering and pending coverage',async({page})=>{
+  await page.goto('/mere/markeder')
+  await page.getByLabel('Fra dato',{exact:true}).fill('2027-01-16')
+  await page.getByLabel('Til dato',{exact:true}).fill('2027-01-17')
+  await page.getByRole('button',{name:'Vis perioden',exact:true}).click()
+  const results=page.locator('.event-explorer .danish-events')
+  await expect(results.getByRole('listitem')).toHaveCount(2)
+  await page.getByLabel('Kun søndagsmarkeder',{exact:true}).check()
+  await expect(results.getByRole('listitem')).toHaveCount(1)
+  await expect(results).toContainText('10:00–16:00')
+  await expect(results.locator('time')).toHaveAttribute('dateTime','2027-01-17')
+  await expect(page.getByText('2027-datoer afventer bekræftelse i Ugen.',{exact:false})).toHaveCount(2)
+  await expect(page.getByText('Dækningen for 2027 er delvis',{exact:false})).toBeVisible()
+})
+
 test('week selection works with motion, shared links, history, and invalid URLs', async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])

@@ -67,11 +67,24 @@ test('Sunday market schedules respect researched seasons, summer closures and ye
   assert.ok(!eventsBetween(markets,'2026-07-12').some(e=>e.da.includes('under Buen')))
   assert.ok(eventsBetween(markets,'2026-10-04').some(e=>e.city==='Gentofte'))
   assert.ok(!eventsBetween(markets,'2026-10-11').some(e=>e.city==='Gentofte'))
-  assert.deepEqual(sundayMarkets(2027),[])
+  assert.deepEqual(sundayMarkets(2028),[])
   const december = denmarkEvents(2026)
   assert.ok(eventsBetween(december,'2026-12-06').some(e=>e.da.includes('Bella') && e.time==='10:00–16:00'))
   assert.ok(eventsBetween(december,'2026-12-13').some(e=>e.da==='Lucia i Kajak' && e.time==='17:00–19:00'))
   assert.ok(!eventsBetween(december,'2026-01-13').some(e=>e.da==='Lucia i Kajak'))
+})
+
+test('2027 markets follow confirmed dates, seasonal closures and specific exceptions',()=>{
+  const markets=sundayMarkets(2027)
+  assert.ok(eventsBetween(markets,'2027-01-16').some(event=>event.da==='Loppemarked i Bella'&&event.time==='10:00–17:00'))
+  assert.ok(eventsBetween(markets,'2027-01-17').some(event=>event.da==='Loppemarked i Bella'&&event.time==='10:00–16:00'))
+  assert.ok(eventsBetween(markets,'2027-04-04').some(event=>event.da.includes('under Buen')))
+  assert.ok(!eventsBetween(markets,'2027-07-18').some(event=>event.da.includes('under Buen')))
+  assert.ok(!eventsBetween(markets,'2027-08-01').some(event=>event.da.includes('under Buen')))
+  assert.ok(eventsBetween(markets,'2027-08-08').some(event=>event.da.includes('under Buen')))
+  assert.ok(!eventsBetween(markets,'2027-08-08').some(event=>event.city==='Odense'))
+  assert.ok(eventsBetween(markets,'2027-08-15').some(event=>event.city==='Odense'&&event.time==='11:00–16:00'))
+  assert.ok(!markets.some(event=>event.city==='Gentofte'||event.da==='Loppemarked Odense'))
 })
 
 test('concert discovery validates dates, deduplicates links and keeps curated details', () => {
