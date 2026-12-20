@@ -1,5 +1,6 @@
 import { cities } from '../../../lib/sun'
 import type { Weather } from '../../../lib/weather'
+import { providerJson } from '../../../lib/provider-json'
 
 type Forecast = {
   domain: { axes: { t: { values: string[] } } }
@@ -15,12 +16,19 @@ export async function GET(request: Request) {
     'parameter-name': 'temperature-2m,fraction-of-cloud-cover,total-precipitation',
   }).toString()
   try {
-    const response = await fetch(url, { next: { revalidate: 900 }, signal: AbortSignal.timeout(9000) })
-    if (!response.ok) throw new Error('DMI unavailable')
-    const forecast: Forecast = await response.json()
+    const now = Date.now()
+    const currentIndex = (data:Forecast) => {
+      const times=data?.domain?.axes?.t?.values
+      if (!Array.isArray(times)) return -1
+      return times.findIndex((time,i)=>{
+        const temperature=data.ranges?.['temperature-2m']?.values?.[i]
+        return Date.parse(time)>=now-3600000 && Date.parse(time)<=now+3*3600000 && typeof temperature==='number' && Number.isFinite(temperature)
+      })
+    }
+    const forecast = await providerJson<Forecast>(url,900,data=>currentIndex(data)>=0)
     const times = forecast.domain.axes.t.values
     const temperatures = forecast.ranges['temperature-2m'].values
-    const index = times.findIndex((time, i) => Date.parse(time) >= Date.now() - 3600000 && typeof temperatures[i] === 'number')
+    const index = currentIndex(forecast)
     const kelvin = temperatures[index]
     if (index < 0 || typeof kelvin !== 'number' || !Number.isFinite(kelvin)) throw new Error('No current forecast')
     const clouds = forecast.ranges['fraction-of-cloud-cover']?.values[index] ?? 0

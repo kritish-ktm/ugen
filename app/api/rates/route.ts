@@ -1,15 +1,14 @@
 import { addDays, format } from 'date-fns'
 import { currencies, type RatePoint } from '../../../lib/currency'
+import { providerJson } from '../../../lib/provider-json'
 
 const root = 'https://api.frankfurter.dev/v1'
 type Latest = { date: string; rates: Record<string, number> }
 type History = { rates: Record<string, Record<string, number>> }
-async function fetchRates<T>(path: string, currency: string): Promise<T> {
+async function fetchRates<T>(path: string, currency: string, usable: (data:T)=>boolean = ()=>true): Promise<T> {
   const url = new URL(root + '/' + path)
   url.search = new URLSearchParams({ base: 'DKK', symbols: currency }).toString()
-  const response = await fetch(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(9000) })
-  if (!response.ok) throw new Error('Frankfurter unavailable')
-  return response.json()
+  return providerJson<T>(url,300,usable)
 }
 
 export async function GET(request: Request) {
@@ -19,7 +18,9 @@ export async function GET(request: Request) {
     const now = new Date()
     const first = format(addDays(now, -37), 'yyyy-MM-dd')
     const last = format(now, 'yyyy-MM-dd')
-    const [latest, series] = await Promise.all([fetchRates<Latest>('latest', currency), fetchRates<History>(first + '..' + last, currency).catch(() => null)])
+    // Allow weekends and public-holiday gaps, but refresh an old cached fixing.
+    const usable = (data:Latest) => Number.isFinite(data?.rates?.[currency]) && data.rates[currency]>0 && Date.parse(data.date)>=+now-7*86400000 && Date.parse(data.date)<=+now+86400000
+    const [latest, series] = await Promise.all([fetchRates<Latest>('latest', currency,usable), fetchRates<History>(first + '..' + last, currency).catch(() => null)])
     const rate = latest.rates[currency]
     if (!Number.isFinite(rate) || rate <= 0) throw new Error('Missing rate')
     const byDate = { ...series?.rates, [latest.date]: latest.rates }
