@@ -53,7 +53,7 @@ The current CSP only restricts framing, base URLs and objects; it does not restr
 - An uncached offer search checks eight stores in batches of three. Many distinct query strings can defeat normal cache reuse; application input-length validation is not rate limiting.
 - Live journey search can make two location lookups plus a trip request, with no-store fetching. Protect provider keys and quotas, and do not log full credential-bearing URLs.
 - Rates and weather can retry once when cached provider data is unusable. Timeouts bound waiting, but do not prevent repeated incoming requests from consuming resources.
-- The homepage renders per request to keep the current Danish date correct. The service worker precaches eleven page routes per installation. Include new-visitor installs and shared week links in traffic measurements.
+- The homepage renders per request to keep the current Danish date correct. The service worker precaches eleven page routes per installation. The subsequent branding update also caches 41 first-party logos, approximately 212 KiB, in bounded batches; these do not add third-party logo-service calls. Include new-visitor installs and shared week links in traffic measurements.
 
 Use a staging deployment and stubbed or explicitly permitted upstream traffic for load tests. Increase concurrency gradually and test cache misses, provider timeouts and invalid input separately. There is no defensible user-capacity estimate from the local build or this small live smoke check.
 

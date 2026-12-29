@@ -16,7 +16,7 @@ The original lightweight SVG style is retained. Transport visuals are authored i
 
 These are stylised Danish-inspired illustrations, not engineering models or official operator assets. The Vehicle selector offers a single variant or the full sequence. All variants move left to right, with staggered departures in sequence mode. Selecting a variant starts it partway into its journey so it is immediately visible.
 
-Train coaches are slightly longer, with an extra window and repositioned axles; wheel proportions remain circular. DSB wordmarks appear on train coaches, Metro labels on metro coaches, and BUS, ELBUS and HAVNEBUS signs on the corresponding vehicles. The bus and harbour bus displays are slightly larger to keep their signs readable.
+Train coaches are slightly longer, with an extra window and repositioned axles; wheel proportions remain circular. The genuine locally hosted DSB and Metro logos appear on the corresponding train coaches. Generic BUS, ELBUS and HAVNEBUS type signs remain on the other vehicles. The bus and harbour bus displays are slightly larger to keep their signs readable. See [brand provenance](brand-assets.md).
 
 Wheels rotate around their individual centres. The harbour bus and its wake have separate gentle motion. Pause freezes movement and all details, including after switching variants. Reduced motion disables movement and shows a stationary selected vehicle; in sequence mode it shows only the S-train.
 
