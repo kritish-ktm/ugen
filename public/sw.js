@@ -1,7 +1,14 @@
 /* global caches, clients, self */
-const shell = 'ugen-shell-v17'
+const shell = 'ugen-shell-v18'
 const pages = ['/', '/nyheder', '/valuta', '/rejse', '/mere', '/mere/om', '/mere/tilbud', '/mere/oplevelser', '/mere/markeder', '/job', '/bolig']
-const assets = ['/offline.html', '/paper-grain.svg', '/ugen.svg', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable.png']
+const assets = ['/offline.html', '/paper-grain.svg', '/ugen.svg', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/brands/manifest.json']
+
+async function cacheBrands(cache) {
+  const response = await cache.match('/brands/manifest.json')
+  const manifest = response ? await response.json() : []
+  const paths = Array.isArray(manifest) ? manifest.map(asset => asset.src).filter(path => typeof path === 'string' && /^\/brands\/[a-z0-9-]+\.(?:svg|webp)$/.test(path)).slice(0,100) : []
+  for (let offset=0;offset<paths.length;offset+=6) await Promise.allSettled(paths.slice(offset,offset+6).map(path=>cache.add(path)))
+}
 
 async function cachePage(cache, path) {
   const response = await fetch(path, { cache: 'reload' })
@@ -16,6 +23,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(shell)
     await cache.addAll(assets)
+    await cacheBrands(cache)
     await cachePage(cache, '/')
     await Promise.allSettled(pages.slice(1).map(path => cachePage(cache, path)))
     await self.skipWaiting()
@@ -44,7 +52,7 @@ self.addEventListener('fetch', event => {
         return await cache.match(url.pathname) ?? await cache.match('/offline.html') ?? Response.error()
       }
     })())
-  } else if (url.pathname.startsWith('/_next/static/') || assets.includes(url.pathname)) {
+  } else if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/brands/') || assets.includes(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(shell)
       const hit = await cache.match(request)

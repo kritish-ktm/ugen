@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { supermarkets } from '../../lib/supermarkets'
+import { newsSources } from '../../lib/news-sources'
 
 test('full mobile menu exposes events, markets, jobs and housing without crowding bottom tabs', async ({ page }) => {
   await page.setViewportSize({width:390,height:844})
@@ -501,6 +503,15 @@ test('the production PWA reloads and navigates offline', async ({ page, context 
   expect((await manifest.json()).display).toBe('standalone')
   for (const file of ['icon-192.png', 'icon-512.png', 'icon-maskable.png']) expect((await page.request.get('/' + file)).ok()).toBe(true)
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+  const cachedBrands=await page.evaluate(async()=>{
+    const name=(await caches.keys()).find(key=>key.startsWith('ugen-shell-'))!
+    const cache=await caches.open(name),manifest=await cache.match('/brands/manifest.json')
+    const logos: {src:string}[]=await manifest!.json()
+    const stored=await Promise.all(logos.map(logo=>cache.match(logo.src)))
+    return {expected:logos.length,actual:stored.filter(Boolean).length}
+  })
+  expect(cachedBrands.expected).toBeGreaterThan(0)
+  expect(cachedBrands.actual).toBe(cachedBrands.expected)
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Kalender', exact: true })).toBeVisible()
@@ -512,6 +523,9 @@ test('the production PWA reloads and navigates offline', async ({ page, context 
   await page.getByRole('link', { name: 'Se supermarkeder & tilbud' }).click()
   await expect(page.locator('.store-card')).toHaveCount(8)
   await expect(page.getByText('Butikkernes tilbud kræver internet.', { exact: false })).toBeVisible()
+  const offlineLogo=page.locator('.store-card [data-brand="store-netto"] img')
+  await offlineLogo.scrollIntoViewIfNeeded()
+  await expect.poll(()=>offlineLogo.evaluate(image=>(image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await page.goto('/?year=2026&week=53')
   await expect(page.locator('#week-title')).toHaveText('Uge 53')
   await page.goto('/job')
@@ -536,5 +550,61 @@ test('axe detects no WCAG A/AA violations on primary routes or day sheet', async
   await page.getByRole('button', { name: 'Tilføj påmindelse' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations).toEqual([])
+})
+
+test.describe('official brand identities',()=>{
+  test.use({serviceWorkers:'block'})
+  async function fixtures(page:import('@playwright/test').Page){
+    await page.route('**/api/**',route=>{
+      const path=new URL(route.request().url()).pathname
+      if(path==='/api/news/image')return route.fulfill({status:404})
+      if(path==='/api/news')return route.fulfill({json:{unavailable:[],articles:newsSources.map((source,index)=>({title:'En separat historie nummer '+index,source:source.name,url:source.homepage+'brand-test-'+index,published:new Date().toISOString(),category:'latest'}))}})
+      if(path==='/api/offers')return route.fulfill({json:{offers:[],coverage:supermarkets.map(store=>({id:store.id,store:store.name,status:'empty',count:0,sourceUrl:store.offers})),checked:new Date().toISOString(),unavailable:[],sources:[],query:'test'}})
+      if(path==='/api/weather')return route.fulfill({json:{temperature:7,condition:'cloud',time:new Date().toISOString()}})
+      if(path==='/api/events')return route.fulfill({json:{events:[],unavailable:[],checked:new Date().toISOString()}})
+      if(path==='/api/day-image')return route.fulfill({json:{image:null}})
+      if(path==='/api/rates')return route.fulfill({json:{rate:.134,date:new Date().toISOString().slice(0,10),updated:new Date().toISOString(),history:[]}})
+      return route.fulfill({json:{kind:'fallback',journeys:[]}})
+    })
+  }
+  test('real local logos appear across shops, news and directories without recolouring or mobile overflow',async({page})=>{
+    await fixtures(page)
+    await page.goto('/mere/tilbud')
+    await expect(page.locator('.store-card .brand-logo')).toHaveCount(8)
+    for(const image of await page.locator('.store-card .brand-logo img').all()){
+      await image.scrollIntoViewIfNeeded()
+      await expect.poll(()=>image.evaluate(element=>(element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+      await expect(image).toHaveCSS('filter','none')
+      await expect(image).toHaveCSS('object-fit','contain')
+    }
+    await page.emulateMedia({colorScheme:'dark'})
+    await page.setViewportSize({width:390,height:844})
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    await expect(page.locator('.store-card .brand-logo img').first()).toHaveCSS('filter','none')
+    await page.goto('/nyheder')
+    await expect(page.locator('.headlines > li')).toHaveCount(7)
+    await expect(page.locator('.headlines .headline-copy .brand-logo')).toHaveCount(7)
+    await expect(page.locator('.headlines .news-thumbnail-placeholder .brand-logo')).toHaveCount(7)
+    for(const path of ['/job','/bolig']){
+      await page.goto(path)
+      await expect(page.locator('.directory-card .brand-logo')).toHaveCount(10)
+      const image=page.locator('.directory-card .brand-logo img').first()
+      await image.scrollIntoViewIfNeeded()
+      await expect.poll(()=>image.evaluate(element=>(element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    }
+  })
+  test('a failed logo leaves the retailer name, offer link and favourite usable',async({page})=>{
+    await fixtures(page)
+    await page.route('**/brands/store-rema.webp',route=>route.abort())
+    await page.goto('/mere/tilbud')
+    const card=page.locator('.store-card').filter({has:page.getByRole('heading',{name:'REMA 1000',exact:true})})
+    await card.scrollIntoViewIfNeeded()
+    await expect(card.locator('.brand-logo')).toHaveCount(0)
+    await expect(card.getByRole('heading',{name:'REMA 1000',exact:true})).toBeVisible()
+    await expect(card.getByRole('link')).toHaveAttribute('href','https://shop.rema1000.dk/avisvarer')
+    const favourite=card.getByRole('button',{name:'Favorit REMA 1000',exact:true})
+    await favourite.click()
+    await expect(favourite).toHaveAttribute('aria-pressed','true')
+  })
 })
 
