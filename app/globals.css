@@ -7,7 +7,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Helve
 button, input, select, textarea { font: inherit; }
 button, a, select { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
-button:disabled { cursor: default; opacity: .55; }
+button:disabled { cursor: default; opacity: 1; color: var(--muted); background: var(--soft); }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 main:focus { outline: none; }
@@ -38,7 +38,7 @@ svg { flex-shrink: 0; }
 .mobile-header .brand { font-size: 1.55rem; }
 .compact-header { position: fixed; z-index: 8; inset: 0 0 auto; text-align: center; min-height: 46px; padding: 12px; background: var(--grain) var(--surface); background-blend-mode: soft-light; font-weight: 720; border-bottom: 1px solid var(--line); pointer-events: none; }
 .main { max-width: 1100px; margin: 0 auto; padding: 23px 14px calc(100px + env(safe-area-inset-bottom)); }
-.notice { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; padding: 10px 14px; background: var(--blue); border-radius: 12px; font-size: .88rem; }
+.notice { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; padding: 10px 14px; background: var(--sage); border-radius: 12px; font-size: .88rem; }
 @media (prefers-reduced-motion: no-preference) {
   .page-enter { animation: page-enter .24s ease-out; }
   @keyframes page-enter { from { opacity: .88; } to { opacity: 1; } }
@@ -129,7 +129,7 @@ textarea { resize: vertical; }
 .day-cell { position: relative; display: grid; place-items: center; padding: 2px 0; font-weight: 650; font-size: .91rem; }
 .day-cell:hover, .week-cell:hover { background: var(--soft); }
 .day-cell.outside { color: var(--muted); }
-.day-cell.school { background: var(--blue); }
+.day-cell.school { background: var(--sage); }
 .day-cell.selected { box-shadow: inset 0 0 0 1px var(--accent); }
 .day-cell.today { background: var(--red); color: #fff; box-shadow: none; }
 .week-cell { color: var(--muted); font-weight: 680; font-size: .72rem; }
@@ -138,7 +138,7 @@ textarea { resize: vertical; }
 .today .day-marks { color: white; }
 .today .day-marks i { background: white; }
 .holiday-dot, .school-dot, .reminder-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
-.school-dot { background: #7b98ba; border-radius: 1px; }
+.school-dot { background: var(--fjord); border-radius: 1px; }
 .reminder-dot { background: var(--fjord); }
 .calendar-footer { padding-top: 9px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .calendar-legend { display: flex; gap: 9px; flex-wrap: wrap; color: var(--muted); font-size: .68rem; }
@@ -224,7 +224,7 @@ textarea { resize: vertical; }
 .timeline li:last-child { padding-bottom: 0; }
 .timeline li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 15px; bottom: -5px; width: 2px; background: var(--line); }
 .line-badge { position: relative; z-index: 1; background: var(--fjord); color: var(--surface); min-width: 34px; padding: 3px 5px; text-align: center; border-radius: 7px; font-size: .74rem; font-weight: 750; }
-.weather-data { background: var(--blue); padding: 14px; border-radius: 16px; }
+.weather-data { background: var(--sage); padding: 14px; border-radius: 16px; }
 .weather-data strong { font-size: 3rem; line-height: 1.05; font-weight: 780; letter-spacing: -.065em; }
 .weather-symbol { width: min(34%, 84px); height: auto; color: var(--fjord); }
 .planner > li { border-top: 1px solid var(--line); padding: 3px 0; }
@@ -275,11 +275,11 @@ textarea { resize: vertical; }
 .store-card .icon-button[aria-pressed='true'] { color: var(--accent); }
 .store-wordmark { display: inline-flex; align-items: center; justify-content: center; min-width: 100px; min-height: 60px; padding: 10px 12px; border-radius: 4px; font-size: 1.1rem; font-weight: 850; letter-spacing: -.04em; }
 .store-netto { background: #ffe600; color: #151515; }
-.store-rema { background: #073678; color: #fff; }
-.store-lidl { background: #fff000; color: #003d8f; }
+.store-rema { background: var(--soft); color: var(--fjord); }
+.store-lidl { background: #fff000; color: #263d33; }
 .store-365 { background: #146439; color: #fff; }
-.store-foetex { background: #173148; color: #fff; }
-.store-bilka { background: #006ba5; color: #fff; }
+.store-foetex { background: var(--soft); color: var(--text); }
+.store-bilka { background: var(--soft); color: var(--fjord); }
 .store-brugsen { background: #b11925; color: #fff; }
 .store-meny { background: #b81b27; color: #fff; }
 .publisher-cover { display: grid; align-content: center; justify-items: center; gap: 3px; width: 100%; height: 100%; background: var(--soft); color: var(--text); }
