@@ -351,24 +351,40 @@ textarea { resize: vertical; }
 .transport-skyline i:nth-child(3) { height: 32px; width: 28px; }
 .transport-skyline i:nth-child(4) { height: 48px; }
 .transport-skyline i:nth-child(5) { height: 28px; width: 32px; }
-.transport-runner { --vehicle-width: clamp(270px, 49cqw, 440px); position: absolute; width: var(--vehicle-width); bottom: 7px; left: calc(0px - var(--vehicle-width)); animation: danish-commute 36s linear infinite; will-change: transform; }
+.transport-choice { display: flex; align-items: center; gap: 12px; font-size: .8rem; color: var(--muted); margin: 4px 0 8px; }
+.transport-choice select { width: auto; max-width: 100%; }
+.transport-runner { --vehicle-width: clamp(300px, 54cqw, 490px); position: absolute; width: var(--vehicle-width); bottom: 7px; left: calc(0px - var(--vehicle-width)); animation: danish-commute 84s linear infinite; animation-delay: var(--depart); will-change: transform; }
 .transport-runner svg { display: block; width: 100%; height: auto; overflow: visible; }
-.transport-s-train { animation-delay: -2s; }
-.transport-ic-train { animation-delay: 10s; }
-.transport-city-bus { --vehicle-width: clamp(180px, 30cqw, 270px); animation-delay: 22s; bottom: 5px; }
+.transport-stage[data-mode='single'] .transport-runner { animation: danish-single-commute 12s linear infinite; animation-delay: -4s; }
+.transport-bus, .transport-electric { --vehicle-width: clamp(200px, 33cqw, 300px); bottom: 5px; }
+.transport-regional { --vehicle-width: clamp(260px, 42cqw, 370px); }
+.transport-harbour { --vehicle-width: clamp(220px, 35cqw, 310px); bottom: 1px; }
 .vehicle-stog .vehicle-body { fill: #c51e35; }
 .vehicle-stog .vehicle-door { fill: #df3649; }
 .vehicle-stog .vehicle-stripe { fill: #a9152a; }
 .vehicle-intercity .vehicle-body { fill: #e1e3df; stroke: #a2a9aa; stroke-width: 1; }
 .vehicle-intercity .vehicle-door { fill: #b9c0bf; }
 .vehicle-intercity .vehicle-stripe { fill: #b81c31; }
-.vehicle-window { fill: #263f4c; }
-.transport-scene[data-paused='true'] .transport-runner { animation-play-state: paused; }
-@keyframes danish-commute { 0% { transform: translateX(0); } 29%, 100% { transform: translateX(calc(100cqw + var(--vehicle-width))); } }
+.vehicle-metro .vehicle-body { fill: #dfe5df; stroke: #98a49a; stroke-width: 1; }
+.vehicle-metro .vehicle-door { fill: #a4afa5; }
+.vehicle-metro .vehicle-stripe { fill: #b32636; }
+.vehicle-regional .vehicle-body { fill: #eeeee3; stroke: #98a49a; stroke-width: 1; }
+.vehicle-regional .vehicle-door, .vehicle-regional .vehicle-stripe { fill: #b32636; }
+.vehicle-window { fill: #2e3933; }
+.vehicle-wheel { transform-box: fill-box; transform-origin: center; animation: vehicle-wheel-turn .75s linear infinite; }
+.harbour-boat { transform-box: fill-box; transform-origin: center; animation: harbour-bob 2.4s ease-in-out infinite alternate; }
+.harbour-wake { animation: harbour-wake 1.8s ease-in-out infinite alternate; }
+.transport-scene[data-paused='true'] :is(.transport-runner,.vehicle-wheel,.harbour-boat,.harbour-wake) { animation-play-state: paused; }
+@keyframes danish-commute { 0% { transform: translateX(0); } 12%, 100% { transform: translateX(calc(100cqw + var(--vehicle-width))); } }
+@keyframes danish-single-commute { 0% { transform: translateX(0); } 84%, 100% { transform: translateX(calc(100cqw + var(--vehicle-width))); } }
+@keyframes vehicle-wheel-turn { to { transform: rotate(360deg); } }
+@keyframes harbour-bob { from { transform: translateY(0) rotate(-.5deg); } to { transform: translateY(2px) rotate(.5deg); } }
+@keyframes harbour-wake { from { opacity: .3; } to { opacity: .7; } }
 @media (prefers-reduced-motion: reduce) {
   .transport-runner { animation: none !important; will-change: auto; }
-  .transport-s-train { left: 8%; transform: none; }
-  .transport-ic-train, .transport-city-bus, .transport-toggle { display: none; }
+  .transport-runner { left: 50%; max-width: calc(100cqw - 24px); transform: translateX(-50%); }
+  .transport-stage[data-mode='all'] .transport-runner:not([data-vehicle='stog']), .transport-toggle { display: none; }
+  .vehicle-wheel, .harbour-boat, .harbour-wake { animation: none !important; }
 }
 /* Danish minimalism: matte surfaces, fine rules and one quiet flag accent. */
 .card, .week-explainer, .shopping-teaser, .shopping-intro, .store-card, .hero { border-radius: var(--radius); }
@@ -394,7 +410,6 @@ textarea { resize: vertical; }
 .menu-entry { border-radius: 6px; font-weight: 500; }
 .day-cell, .week-cell { border-radius: 5px; }
 .week-mini li { border-radius: 5px; }
-.transport-stage { border-color: var(--line); }
 .day-picture { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); min-width: 0; }
 .day-picture img { display: block; width: 100%; height: 220px; object-fit: cover; }
 .day-picture.compact img { height: 170px; }

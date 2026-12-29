@@ -371,6 +371,41 @@ test('similar news headlines share a story with alternate links and an all-headl
   await expect(page.locator('.headlines .headline-link')).toHaveAttribute('href','https://www.dr.dk/nyheder/indland/brand-a')
 })
 
+test('illustrated transport offers seven selectable variants with paused and reduced-motion details',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/rejse')
+  const scene=page.getByRole('region',{name:'Dansk transport i bevægelse',exact:true})
+  const select=page.getByLabel('Køretøj',{exact:true})
+  await expect(scene.locator('.transport-runner')).toHaveCount(7)
+  for(const key of ['stog','intercity','metro','regional','bus','electric','harbour']) {
+    await select.selectOption(key)
+    await expect(scene.locator('.transport-runner')).toHaveCount(1)
+    await expect(scene.locator('.transport-runner')).toHaveAttribute('data-vehicle',key)
+    await expect(scene.locator('.transport-runner > svg')).toBeVisible()
+  }
+  await expect(scene.locator('img')).toHaveCount(0)
+  await select.selectOption('electric')
+  const wheel=scene.locator('.vehicle-wheel').first()
+  await expect(wheel).toHaveCSS('animation-name','vehicle-wheel-turn')
+  const initial=await wheel.evaluate(element=>getComputedStyle(element).transform)
+  await expect.poll(()=>wheel.evaluate(element=>getComputedStyle(element).transform)).not.toBe(initial)
+  await scene.getByRole('button',{name:'Sæt transportanimation på pause',exact:true}).click()
+  await expect(wheel).toHaveCSS('animation-play-state','paused')
+  await expect(scene.locator('.transport-runner')).toHaveCSS('animation-play-state','paused')
+  await select.selectOption('harbour')
+  await expect(scene.locator('.harbour-boat')).toHaveCSS('animation-play-state','paused')
+  await scene.getByRole('button',{name:'Afspil transportanimation',exact:true}).click()
+  await expect(scene.locator('.harbour-boat')).toHaveCSS('animation-play-state','running')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await select.selectOption('all')
+  await expect(scene.locator('.transport-runner:visible')).toHaveCount(1)
+  await select.selectOption('harbour')
+  await expect(scene.locator('.harbour-boat')).toHaveCSS('animation-name','none')
+  await expect(scene.locator('.transport-toggle')).not.toBeVisible()
+  await page.setViewportSize({width:390,height:844})
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
 test('Christmas decoration can pause, follow navigation, hide and respect reduced motion',async({page})=>{
   await page.clock.install({time:new Date('2026-12-20T12:00:00Z')})
   await page.emulateMedia({reducedMotion:'no-preference'})
@@ -514,6 +549,9 @@ test('the production PWA reloads and navigates offline', async ({ page, context 
   await expect(page.getByText('Oversigten og dine favoritter virker offline.', {exact:false})).toBeVisible()
   await page.goto('/mere/markeder')
   await expect(page.getByRole('heading',{name:'Markeder',exact:true})).toBeVisible()
+  await page.goto('/rejse')
+  await expect(page.getByRole('heading',{name:'Rejse',exact:true})).toBeVisible()
+  await expect(page.locator('.transport-runner[data-vehicle=stog] svg')).toBeVisible()
 })
 
 test('axe detects no WCAG A/AA violations on primary routes or day sheet', async ({ page }) => {
