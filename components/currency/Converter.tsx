@@ -9,6 +9,7 @@ import { languageTags } from '../../lib/i18n'
 import { LoadingLines } from '../ui/LoadingLines'
 import { RateChart } from './RateChart'
 import { PageTitle } from '../ui/PageTitle'
+import { BrandLogo } from '../ui/BrandLogo'
 import { Sheet } from '../ui/Sheet'
 import { usePreferences } from '../ui/Shell'
 
@@ -75,7 +76,7 @@ export function Converter() {
         <section className="card stack"><div className="between"><div><p className="card-label">{t('KURSUDVIKLING', 'RATE HISTORY')}</p><h2>{t('Seneste 30 dage', 'Last 30 days')}</h2></div><div className="summary-icon"><ArrowUpRight size={20} /></div></div>
           {data?.history.length ? <RateChart key={code} points={data.history} base={inputCode} quote={outputCode} /> : loading ? <div role="status" aria-label={t('Henter kurser', 'Loading rates')}><LoadingLines /></div> : <p className="muted small">{t('Kurshistorikken er ikke tilgængelig.', 'Rate history is unavailable.')}</p>}
           <div className="between rate-source">
-            <p className="muted small">{t('Daglige ECB-referencekurser via Frankfurter.', 'Daily ECB reference rates via Frankfurter.')}</p>
+            <p className="muted small brand-source"><BrandLogo name="frankfurter" size="small"/>{t('Daglige ECB-referencekurser via Frankfurter.', 'Daily ECB reference rates via Frankfurter.')}</p>
             <button className="icon-button" type="button" aria-label={t('Opdater kurser', 'Refresh rates')} disabled={!online || loading} onClick={retry}><RefreshCw size={16} /></button>
           </div>
         </section>

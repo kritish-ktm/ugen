@@ -9,6 +9,7 @@ import { LoadingLines } from '../ui/LoadingLines'
 import { PageTitle } from '../ui/PageTitle'
 import { usePreferences } from '../ui/Shell'
 import { DanishTransport } from './DanishTransport'
+import { BrandLogo } from '../ui/BrandLogo'
 
 const initial = { from: '', to: '', date: '', time: '' }
 const savedRoutes: Record<string, JourneyInput> = {}
@@ -82,7 +83,7 @@ export function Travel() {
       <h2>{t('Rejseresultater', 'Journey results')}</h2>
       {result && !result.response ? <div role="status" aria-label={t('Finder rejser', 'Finding journeys')}><LoadingLines /></div> : result?.response ? <>
         {result.response.kind === 'fallback' ? <p className="muted">{t('Se aktuelle forbindelser på Rejseplan med din rute udfyldt.', 'See current connections on Rejseplan with your route prefilled.')}</p> : !result.response.journeys.length ? <p className="muted">{t('Ingen forbindelser fundet.', 'No connections found.')}</p> : result.response.journeys.map((journey, i) => <Timeline key={i} journey={journey} />)}
-        <a className="primary fit" href={travelLink(result.query, language)} target="_blank" rel="noopener noreferrer">{t('Åbn Rejseplan', 'Open Rejseplan')}<ArrowUpRight size={16} /></a>
+        <a className="primary fit" href={travelLink(result.query, language)} target="_blank" rel="noopener noreferrer"><BrandLogo name="rejseplanen" size="inline"/>{t('Åbn Rejseplan', 'Open Rejseplan')}<ArrowUpRight size={16} /></a>
       </> : <p className="empty"><MapPin size={21} />{t('Indtast din rute for at finde forbindelser.', 'Enter your route to find connections.')}</p>}
       {demo ? <div className="stack"><p className="notice">{t('Eksempel · fiktive afgange', 'Example · fictional departures')}</p><Timeline journey={demoJourney} /></div> : <button className="secondary fit" type="button" onClick={() => setDemo(true)}>{t('Se eksempel', 'See example')}</button>}
     </section>

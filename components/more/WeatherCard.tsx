@@ -7,6 +7,7 @@ import { languageTags } from '../../lib/i18n'
 import type { Weather } from '../../lib/weather'
 import { LoadingLines } from '../ui/LoadingLines'
 import { usePreferences } from '../ui/Shell'
+import { BrandLogo } from '../ui/BrandLogo'
 
 const conditionIcons = { sun: Sun, cloud: Cloud, rain: CloudRain }
 
@@ -23,7 +24,7 @@ export function WeatherCard() {
   const ConditionIcon = conditionIcons[data?.condition ?? 'cloud']
   const description = data && { sun: t('Klart', 'Clear'), cloud: t('Overskyet', 'Cloudy'), rain: t('Regn', 'Rain') }[data.condition]
   return <section className="card stack">
-    <div className="between"><div><p className="card-label">DMI · {t('VEJRUDSIGT', 'FORECAST')}</p><h2>{t(location.name, location.en)}</h2></div><div className="summary-icon"><Cloud size={20} /></div></div>
+    <div className="between"><div><p className="card-label brand-source"><BrandLogo name="dmi" size="small"/>DMI · {t('VEJRUDSIGT', 'FORECAST')}</p><h2>{t(location.name, location.en)}</h2></div><div className="summary-icon"><Cloud size={20} /></div></div>
     {data ? <div className="weather-data between">
       <div><strong>{data.temperature}°</strong><p>{description}</p><p className="muted small">{new Intl.DateTimeFormat(languageTags[language], { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(data.time))}{cached ? ' · ' + t('Gemt prognose', 'Cached forecast') : ''}</p></div>
       <ConditionIcon className="weather-symbol" size={72} strokeWidth={1.4} aria-hidden="true" />
