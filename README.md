@@ -93,6 +93,8 @@ For a public beta, make the current coverage clear: events and markets are a cur
 
 ## Before opening a public beta
 
+See the [production-readiness review](docs/production-readiness.md) for the deployed smoke-check findings, unresolved traffic/security gates and Christmas-removal release verification.
+
 Configure deployment controls before sharing a public URL broadly. These are hosting/account settings; the application does not currently enforce per-client API rate limits.
 
 - Add a published [Vercel WAF rate-limiting rule](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) for paths beginning with `/api/`, keyed by source IP, with a 429 action. Use the traffic logs to tune limits for ordinary browsing, including news-image requests. Logging alone does not block requests. Hobby currently supports one rate-limiting rule; broader protections may need a different plan.
