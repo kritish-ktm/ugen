@@ -348,6 +348,29 @@ test('currency keypad, chart, favorites, and offline data', async ({ page, conte
   await expect(page.getByText('Gemt kurs', { exact: false })).toBeVisible()
 })
 
+test('similar news headlines share a story with alternate links and an all-headlines switch',async({page})=>{
+  const now=new Date()
+  await page.route('**/api/news/image?*',route=>route.fulfill({status:404}))
+  await page.route('**/api/news',route=>route.fulfill({json:{unavailable:[],articles:[
+    {title:'Politiet undersøger en alvorlig brand på en fabrik i København',source:'DR',url:'https://www.dr.dk/nyheder/indland/brand-a',published:new Date(+now-60000).toISOString(),category:'domestic'},
+    {title:'Politiet undersøger alvorlig brand på fabrik i København',source:'TV 2',url:'https://nyheder.tv2.dk/brand-b',published:now.toISOString(),category:'latest'},
+    {title:'Ny udstilling åbner på kunstmuseum i Aarhus',source:'Politiken',url:'https://politiken.dk/udstilling-c',published:now.toISOString(),category:'latest'},
+  ]}}))
+  await page.goto('/nyheder')
+  await expect(page.locator('.headlines > li')).toHaveCount(2)
+  await page.getByText('Andre omtaler (1)',{exact:true}).click()
+  await expect(page.locator('.related-coverage a')).toHaveAttribute('href','https://www.dr.dk/nyheder/indland/brand-a')
+  await page.getByLabel('Saml lignende historier',{exact:true}).uncheck()
+  await expect(page.locator('.headlines > li')).toHaveCount(3)
+  await page.reload()
+  await expect(page.getByLabel('Saml lignende historier',{exact:true})).not.toBeChecked()
+  await expect(page.locator('.headlines > li')).toHaveCount(3)
+  await page.getByLabel('Saml lignende historier',{exact:true}).check()
+  await page.getByRole('button',{name:'Indland',exact:true}).click()
+  await expect(page.locator('.headlines > li')).toHaveCount(1)
+  await expect(page.locator('.headlines .headline-link')).toHaveAttribute('href','https://www.dr.dk/nyheder/indland/brand-a')
+})
+
 test('news refresh recovers missing publishers and shows all seven source statuses on mobile', async ({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.clock.install()
