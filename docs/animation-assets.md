@@ -1,6 +1,6 @@
 # Illustrated animation variants
 
-The original lightweight SVG style is retained. All visuals are authored in `components/travel/DanishTransport.tsx` and `components/ui/ChristmasScene.tsx`; movement is defined in `app/globals.css`.
+The original lightweight SVG style is retained. Transport visuals are authored in `components/travel/DanishTransport.tsx`; movement is defined in `app/globals.css`.
 
 ## Transport
 
@@ -19,7 +19,5 @@ These are stylised Danish-inspired illustrations, not engineering models or offi
 Train coaches are slightly longer, with an extra window and repositioned axles; wheel proportions remain circular. DSB wordmarks appear on train coaches, Metro labels on metro coaches, and BUS, ELBUS and HAVNEBUS signs on the corresponding vehicles. The bus and harbour bus displays are slightly larger to keep their signs readable.
 
 Wheels rotate around their individual centres. The harbour bus and its wake have separate gentle motion. Pause freezes movement and all details, including after switching variants. Reduced motion disables movement and shows a stationary selected vehicle; in sequence mode it shows only the S-train.
-
-The seasonal sleigh uses matching SVG artwork and retains its date window, pause/hide controls and reduced-motion setting. Reindeer are positioned ahead of the sleigh in the direction of travel.
 
 All drawings are bundled in the app and remain available offline with the cached pages. No image sprites, third-party model downloads, GPU renderer or new runtime dependency are used.

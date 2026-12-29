@@ -406,45 +406,15 @@ test('illustrated transport offers seven selectable variants with paused and red
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
 
-test('Christmas decoration can pause, follow navigation, hide and respect reduced motion',async({page})=>{
+test('retired Christmas decoration stays absent even with an old enabled preference',async({page})=>{
   await page.clock.install({time:new Date('2026-12-20T12:00:00Z')})
-  await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.route('**/api/news',route=>route.fulfill({json:{articles:[],unavailable:[]}}))
-  await page.route('**/api/weather?*',route=>route.fulfill({json:{temperature:6,condition:'cloud',time:new Date().toISOString()}}))
-  await page.goto('/')
-  const scene=page.getByRole('region',{name:'Julehygge',exact:true})
-  await expect(scene).toBeVisible()
-  await expect(scene.locator('.santa-flight svg')).toBeVisible()
-  await expect(scene.locator('.santa-flight')).toHaveCSS('animation-name','sleigh-glide')
-  await page.getByRole('button',{name:'Sæt juleanimation på pause',exact:true}).click()
-  await expect(scene.locator('.santa-flight')).toHaveCSS('animation-play-state','paused')
-  await page.getByRole('navigation',{name:'Hovedmenu'}).getByRole('link',{name:'Nyheder',exact:true}).click()
-  await expect(scene.locator('.santa-flight')).toHaveCSS('animation-play-state','paused')
-  await page.getByRole('button',{name:'Skjul julepynt',exact:true}).click()
-  await expect(scene).toHaveCount(0)
-  await page.reload()
-  await expect(scene).toHaveCount(0)
-  await page.goto('/mere')
-  await expect(page.getByLabel('Vis sæsonpynt',{exact:true})).not.toBeChecked()
-  await page.getByLabel('Vis sæsonpynt',{exact:true}).check()
-  await expect(scene).toBeVisible()
-  await page.emulateMedia({reducedMotion:'reduce'})
-  await expect(scene.locator('.santa-flight')).toHaveCSS('animation-name','none')
-  await expect(page.getByRole('button',{name:'Sæt juleanimation på pause',exact:true})).toHaveCount(0)
-  await page.setViewportSize({width:390,height:844})
-  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations).toEqual([])
-})
-
-test('Christmas decoration expires at Copenhagen midnight and stays absent in summer',async({page})=>{
-  await page.clock.install({time:new Date('2027-01-06T22:59:30Z')})
-  await page.goto('/')
-  await expect(page.getByRole('region',{name:'Julehygge',exact:true})).toBeVisible()
-  await page.clock.fastForward(61000)
-  await expect(page.getByRole('region',{name:'Julehygge',exact:true})).toHaveCount(0)
-  await page.clock.setFixedTime(new Date('2027-07-12T12:00:00Z'))
-  await page.reload()
-  await expect(page.getByRole('region',{name:'Julehygge',exact:true})).toHaveCount(0)
+  await page.addInitScript(()=>localStorage.setItem('ugen-seasonal-decorations','true'))
+  for(const path of ['/','/nyheder','/rejse','/mere']) {
+    await page.goto(path)
+    await expect(page.locator('h1')).toBeVisible()
+    await expect(page.locator('.seasonal-banner,.santa-flight')).toHaveCount(0)
+  }
+  await expect(page.getByText('Vis s\u00e6sonpynt',{exact:true})).toHaveCount(0)
 })
 
 test('news refresh recovers missing publishers and shows all seven source statuses on mobile', async ({page})=>{

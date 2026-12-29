@@ -16,7 +16,6 @@ import { EventsTeaser } from '../events/EventsExplorer'
 import { DirectoryTeaser } from '../directory/CompanyDirectory'
 
 export function More() {
-  const [seasonalDecorations,setSeasonalDecorations] = useLocal('ugen-seasonal-decorations',true)
   const { t, language, setLanguage, theme, setTheme, install } = usePreferences()
   const [week, setWeek] = useState(0)
   const [reminderDate, setReminderDate] = useState<string | null>(null)
@@ -74,7 +73,6 @@ export function More() {
             const value = event.target.value
             setTheme(value === 'dark' || value === 'light' ? value : 'system')
           }}><option value="system">{t('Følg systemet', 'Use system theme')}</option><option value="light">{t('Lys', 'Light')}</option><option value="dark">{t('Mørk', 'Dark')}</option></select></label>
-          <label className="inline sunday-filter"><input type="checkbox" checked={seasonalDecorations} onChange={event=>setSeasonalDecorations(event.target.checked)}/>{t('Vis sæsonpynt','Show seasonal decorations')}</label>
           <div className="stack"><button className="secondary fit" type="button" aria-pressed={notifications} onClick={() => void toggleNotifications()}><Bell size={16} />{t('Notifikationer', 'Notifications')} · {notifications ? t('Til', 'On') : t('Fra', 'Off')}</button><p className="muted small">{t('Tidsbestemte påmindelser vises, mens Ugen er åben.', 'Timed reminders appear while Ugen is open.')}</p>{status && <p className="muted small" role="status">{status}</p>}</div>
         </section>
         <section className="card stack"><div><p className="card-label">{t('PÅ DIN ENHED', 'ON YOUR DEVICE')}</p><h2>{t('Ugen som app', 'Ugen as an app')}</h2></div>
