@@ -6,6 +6,7 @@ import { useLocal } from '../../hooks/useLocal'
 import { PageTitle } from '../ui/PageTitle'
 import { UgenLink, usePreferences } from '../ui/Shell'
 import { AlcoholOffers } from './AlcoholOffers'
+import { BrandLogo } from '../ui/BrandLogo'
 
 export function ShoppingTeaser() {
   const { t } = usePreferences()
@@ -13,7 +14,7 @@ export function ShoppingTeaser() {
     <ShoppingBasket size={24} aria-hidden="true" />
     <h2>{t('Godt indkøbt.', 'A good shop.')}</h2>
     <p className="muted">{t('Find ugens tilbud hos dine danske supermarkeder. Lidt mere overblik før indkøbsturen.', 'Find weekly offers at supermarkets in Denmark. A little planning before your next shop.')}</p>
-    <div className="retailer-strip" aria-hidden="true"><span>Netto</span><span>REMA 1000</span><span>Lidl</span></div>
+    <div className="retailer-strip" aria-hidden="true">{['Netto','REMA 1000','Lidl'].map(name=><BrandLogo key={name} name={name}/>)}</div>
     <UgenLink className="secondary fit" href="/mere/tilbud">{t('Se supermarkeder & tilbud', 'Browse supermarkets & offers')}</UgenLink>
   </section>
 }
@@ -42,7 +43,7 @@ export function Supermarkets() {
       {!online && <p className="notice">{t('Butikkernes tilbud kræver internet. Dine favoritter er gemt på denne enhed.', 'Retailer offers need an internet connection. Your favourites are saved on this device.')}</p>}
       <p className="muted small" role="status">{shown.length} {t('butikker', 'stores')}</p>
       <div className="supermarket-grid">{shown.map(store => <article className="card store-card stack" key={store.id}>
-        <div className="between"><span className={'store-wordmark store-' + store.id}>{store.name}</span><button className="icon-button" type="button" aria-label={t('Favorit ', 'Favourite ') + store.name} aria-pressed={favorites.includes(store.id)} onClick={() => setFavorites(favorites.includes(store.id) ? favorites.filter(id => id !== store.id) : [...favorites, store.id])}><Heart size={19} fill={favorites.includes(store.id) ? 'currentColor' : 'none'} /></button></div>
+        <div className="between"><BrandLogo name={'store-'+store.id} size="card"/><button className="icon-button" type="button" aria-label={t('Favorit ', 'Favourite ') + store.name} aria-pressed={favorites.includes(store.id)} onClick={() => setFavorites(favorites.includes(store.id) ? favorites.filter(id => id !== store.id) : [...favorites, store.id])}><Heart size={19} fill={favorites.includes(store.id) ? 'currentColor' : 'none'} /></button></div>
         <div><h2>{store.name}</h2><p className="muted">{store[language]}</p></div>
         <a className="secondary fit" href={store.offers} target="_blank" rel="noopener noreferrer" aria-label={t('Se aktuelle tilbud hos ', 'View current offers at ') + store.name}>{t('Se aktuelle tilbud', 'View current offers')}</a>
         <span className="muted small">{t('Åbner butikkens officielle side', 'Opens the retailer’s official site')}</span>
