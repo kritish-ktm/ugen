@@ -10,6 +10,7 @@ import { PageTitle } from '../ui/PageTitle'
 import { usePreferences } from '../ui/Shell'
 import { Stories } from './Stories'
 import { NewsThumbnail } from './NewsThumbnail'
+import { BrandLogo } from '../ui/BrandLogo'
 import { newsSources } from '../../lib/news-sources'
 import { groupHeadlines } from '../../lib/news-groups'
 import { useLocal } from '../../hooks/useLocal'
@@ -50,9 +51,9 @@ export function News() {
         <p className="muted small">{t('Kontrollerer for nye overskrifter hvert 5. minut, mens siden er åben. Artikler læses hos udgiveren.','Checks for new headlines every 5 minutes while this page is visible. Read articles at the publisher.')}</p>
         {groups.length ? <ul className="headlines" aria-label={t('Nyhedshistorier','News stories')}>{groups.map(({lead:item,related}) => <li key={item.url}><a className="headline-link" href={item.url} target="_blank" rel="noopener noreferrer">
           <NewsThumbnail key={item.imageUrl} src={item.imageUrl} url={item.url} source={item.source} />
-          <span className="headline-copy"><span className="source-label">{item.source}</span><strong>{decodeHeadline(item.title)}</strong><time className="muted small" dateTime={item.published}>{relative(item.published, languageTags[language])}</time></span>
-        </a>{related.length>0&&<details className="related-coverage"><summary>{t('Andre omtaler','More coverage')} ({related.length})</summary><ul aria-label={t('Flere udgiveres omtale','More publishers’ coverage')}>{related.map(article=><li key={article.url}><a href={article.url} target="_blank" rel="noopener noreferrer"><span className="source-label">{article.source}</span><strong>{decodeHeadline(article.title)}</strong></a></li>)}</ul></details>}</li>)}</ul> : loading ? <div role="status" aria-label={t('Henter overskrifter', 'Loading headlines')}><LoadingLines /></div> : !error && <p className="empty">{t('Ingen overskrifter i denne kategori lige nu.', 'There are no headlines in this category right now.')}</p>}
-        <div className="chip-row">{newsSources.map(({name,homepage}) => <a key={name} href={homepage} className="secondary" target="_blank" rel="noopener noreferrer">{name}</a>)}</div>
+          <span className="headline-copy"><span className="source-label brand-source"><BrandLogo name={item.source} size="small"/>{item.source}</span><strong>{decodeHeadline(item.title)}</strong><time className="muted small" dateTime={item.published}>{relative(item.published, languageTags[language])}</time></span>
+        </a>{related.length>0&&<details className="related-coverage"><summary>{t('Andre omtaler','More coverage')} ({related.length})</summary><ul aria-label={t('Flere udgiveres omtale','More publishers’ coverage')}>{related.map(article=><li key={article.url}><a href={article.url} target="_blank" rel="noopener noreferrer"><span className="source-label brand-source"><BrandLogo name={article.source} size="small"/>{article.source}</span><strong>{decodeHeadline(article.title)}</strong></a></li>)}</ul></details>}</li>)}</ul> : loading ? <div role="status" aria-label={t('Henter overskrifter', 'Loading headlines')}><LoadingLines /></div> : !error && <p className="empty">{t('Ingen overskrifter i denne kategori lige nu.', 'There are no headlines in this category right now.')}</p>}
+        <div className="chip-row">{newsSources.map(({name,homepage}) => <a key={name} href={homepage} className="secondary" target="_blank" rel="noopener noreferrer"><BrandLogo name={name} size="small"/>{name}</a>)}</div>
       </section>
     </div>
   </>

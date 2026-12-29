@@ -283,14 +283,8 @@ textarea { resize: vertical; }
 .brand-logo-thumbnail { width: 100%; height: 44px; border: 0; padding: 6px; }
 .brand-source { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
 .directory-brand { display: grid; gap: 8px; }
-.publisher-cover { display: grid; align-content: center; justify-items: center; gap: 3px; width: 100%; height: 100%; background: var(--soft); color: var(--text); }
-.publisher-cover strong { font-family: var(--display); font-size: clamp(1rem, 2vw, 1.7rem); letter-spacing: -.04em; }
+.publisher-cover { display: grid; align-content: center; justify-items: center; gap: 3px; width: 100%; height: 100%; background: #fff; color: #535e57; }
 .publisher-cover > span { font-size: .75rem; }
-.publisher-dr { border-top: 4px solid #bb1631; }
-.publisher-tv2 { border-top: 4px solid #e45127; }
-.publisher-politiken { border-top: 4px solid #2c2924; }
-.publisher-other { border-top: 4px solid var(--accent); }
-.publisher-cover strong { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .news-feed-header { flex-wrap: wrap; }
 .related-coverage { margin: 0 0 16px; font-size: .875rem; }
 .related-coverage summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--secondary-text); }
