@@ -4,6 +4,7 @@ import { BriefcaseBusiness, Heart, House } from 'lucide-react'
 import { directoryEntries } from '../../lib/directories'
 import { useLocal } from '../../hooks/useLocal'
 import { PageTitle } from '../ui/PageTitle'
+import { BrandLogo } from '../ui/BrandLogo'
 import { UgenLink, usePreferences } from '../ui/Shell'
 
 export function DirectoryTeaser() {
@@ -31,7 +32,7 @@ export function CompanyDirectory({ housing = false }: { housing?: boolean }) {
       <p className="muted small" role="status">{shown.length} {t('steder', 'places')} · {t('Officielle links kontrolleret 27. november 2026', 'Official links checked 27 November 2026')}</p>
       {!online&&<p className="notice">{t('Oversigten og dine favoritter virker offline. De eksterne sider kræver internet.', 'The directory and favourites work offline. External sites need an internet connection.')}</p>}
       <div className="directory-grid">{shown.map(entry=><article className="card stack directory-card" key={entry.id}>
-        <div className="between"><span className="source-label">{entry.kind==='recruitment'?t('Rekruttering', 'Recruitment'):entry.kind==='rent'?t('Leje', 'Rent'):t('Køb', 'Buy')}</span><button className="icon-button" type="button" aria-label={t('Gem ', 'Save ')+entry.name} aria-pressed={favorites.includes(entry.id)} onClick={()=>setFavorites(favorites.includes(entry.id)?favorites.filter(id=>id!==entry.id):[...favorites,entry.id])}><Heart size={18} fill={favorites.includes(entry.id)?'currentColor':'none'}/></button></div>
+        <div className="between"><div className="directory-brand"><BrandLogo name={'company-'+entry.id} size="company"/><span className="source-label">{entry.kind==='recruitment'?t('Rekruttering', 'Recruitment'):entry.kind==='rent'?t('Leje', 'Rent'):t('Køb', 'Buy')}</span></div><button className="icon-button" type="button" aria-label={t('Gem ', 'Save ')+entry.name} aria-pressed={favorites.includes(entry.id)} onClick={()=>setFavorites(favorites.includes(entry.id)?favorites.filter(id=>id!==entry.id):[...favorites,entry.id])}><Heart size={18} fill={favorites.includes(entry.id)?'currentColor':'none'}/></button></div>
         <h2>{entry.name}</h2><p className="muted">{entry[language]}</p><a className="secondary fit" href={entry.url} target="_blank" rel="noopener noreferrer">{entry.kind==='recruitment'?t('Se jobmuligheder', 'See job opportunities'):entry.kind==='rent'?t('Søg lejebolig', 'Search rental homes'):t('Søg bolig til salg', 'Search homes for sale')}<span className="sr-only"> · {entry.name}</span></a><span className="muted small">{new URL(entry.url).hostname.replace(/^www\./,'')}</span>
       </article>)}</div>
       {!shown.length&&<p className="card muted">{onlyFavorites?t('Ingen gemte steder matcher. Gem et sted med hjertet.', 'No saved places match. Save a place with the heart.'):t('Ingen steder matcher din søgning.', 'No places match your search.')}</p>}
