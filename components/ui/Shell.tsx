@@ -9,6 +9,7 @@ import { useReminderAlerts } from '../../hooks/useReminderAlerts'
 import { translate, type Language } from '../../lib/i18n'
 import { Brand } from './Brand'
 import { Sheet } from './Sheet'
+import { ChristmasScene } from './ChristmasScene'
 
 export type Theme = 'system' | 'light' | 'dark'
 type InstallPrompt = Event & { prompt: () => Promise<void> }
@@ -103,6 +104,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {compact && <div className="compact-header" aria-hidden="true">{activeItem?.[language] ?? 'Ugen'}</div>}
       <main id="main" tabIndex={-1} className="main">
         {!online && <p className="notice" role="status"><WifiOff size={16} />{t('Du er offline', 'You are offline')}</p>}
+        <ChristmasScene />
         <div className="page-enter" key={path}>
           {children}
         </div>
