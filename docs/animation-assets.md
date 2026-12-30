@@ -21,3 +21,5 @@ Train coaches are slightly longer, with an extra window and repositioned axles; 
 Wheels rotate around their individual centres. The harbour bus and its wake have separate gentle motion. Pause freezes movement and all details, including after switching variants. Reduced motion disables movement and shows a stationary selected vehicle; in sequence mode it shows only the S-train.
 
 All drawings are bundled in the app and remain available offline with the cached pages. No image sprites, third-party model downloads, GPU renderer or new runtime dependency are used.
+
+The stationary Copenhagen panorama in `components/travel/CopenhagenSkyline.tsx` sits behind the vehicles. Its original vector drawing brings together Nyhavn-style colourful houses, Rundetaarn, the Marble Church dome and Our Saviour's winding spire in a decorative composition rather than a geographical view. Muted colours and a lower dark-mode opacity keep the vehicles prominent. The panorama is clipped within the stage on small screens, without stretching buildings or introducing page overflow. It has no animation or external image request and stays decorative for assistive technology.

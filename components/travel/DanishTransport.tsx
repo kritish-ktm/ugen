@@ -3,6 +3,7 @@ import { useState, type CSSProperties } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { usePreferences } from '../ui/Shell'
 import { brandAssets } from '../../lib/brand-assets'
+import { CopenhagenSkyline } from './CopenhagenSkyline'
 
 type TrainKind='stog'|'intercity'|'metro'|'regional'
 function Train({ variant='stog' }: { variant?: TrainKind }) {
@@ -83,7 +84,7 @@ export function DanishTransport() {
     <div className="transport-caption"><span>{t('Næste stop: din destination', 'Next stop: your destination')}</span><button type="button" className="transport-toggle" aria-pressed={paused} onClick={() => setPaused(!paused)} aria-label={paused ? t('Afspil transportanimation', 'Play transport animation') : t('Sæt transportanimation på pause', 'Pause transport animation')}>{paused ? <Play size={14} /> : <Pause size={14} />}<span>{paused ? t('Afspil', 'Play') : t('Pause', 'Pause')}</span></button></div>
     <label className="transport-choice">{t('Køretøj','Vehicle')}<select aria-label={t('Køretøj','Vehicle')} value={selected} onChange={event=>setSelected(event.target.value as Variant|'all')}><option value="all">{t('Vis alle varianter','Show all variants')}</option>{variants.map(([key,da,en])=><option key={key} value={key}>{t(da,en)}</option>)}</select></label>
     <div className="transport-stage" data-mode={selected==='all'?'all':'single'} aria-hidden="true">
-      <div className="transport-skyline"><i /><i /><i /><i /><i /></div>
+      <CopenhagenSkyline />
       {variants.filter(([key])=>selected==='all'||selected===key).map(([key],index)=><div key={selected+'-'+key} data-vehicle={key} className={'transport-runner transport-'+key} style={{'--depart':index*12-4+'s'} as CSSProperties}>{key==='harbour'?<HarbourBus/>:key==='bus'||key==='electric'?<CityBus electric={key==='electric'}/>:<Train variant={key}/>}</div>)}
       <div className="transport-track" />
     </div>
