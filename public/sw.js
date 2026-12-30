@@ -1,5 +1,5 @@
 /* global caches, clients, self */
-const shell = 'ugen-shell-v18'
+const shell = 'ugen-shell-v19'
 const pages = ['/', '/nyheder', '/valuta', '/rejse', '/mere', '/mere/om', '/mere/tilbud', '/mere/oplevelser', '/mere/markeder', '/job', '/bolig']
 const assets = ['/offline.html', '/paper-grain.svg', '/ugen.svg', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/brands/manifest.json']
 
